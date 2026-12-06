@@ -1,0 +1,8 @@
+csim
+test-trans
+tracegen
+*.o
+*-handin.tar
+.csim_results
+.marker
+trace.f*
