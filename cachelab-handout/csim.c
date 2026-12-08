@@ -40,6 +40,19 @@ int main(int argc , char *argv[])
     return 0;
     }
 
+    FILE *fp = fopen(file, "r" );
+    if (fp == NULL) {
+        perror("打开文件失败");
+        return 1;
+    }
+
+    char operation; unsigned long address ;int size;
+    while( fscanf(fp , " %c %lx,%d" , &operation , &address , &size)== 3 ){
+        if (operation == 'I'){
+            continue;}
+        printf("%c ,%lx,%d\n", operation , address , size);
+    }
+
 
     printSummary(0, 0, 0);
     printf("s = %d , E = %d , b = %d\n" , s,E,b);

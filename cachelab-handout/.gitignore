@@ -6,3 +6,4 @@ tracegen
 .csim_results
 .marker
 trace.f*
+*.pdf
