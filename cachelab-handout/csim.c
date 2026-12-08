@@ -32,6 +32,59 @@ typedef struct{
     int LRU_counter;
 }CacheLine;
 
+
+int SingleCacheAccess(CacheLine **cache ,ParsedAddr tmp , unsigned long S , int E){
+    int row = tmp.set_index % S;
+    int hit_flag = 0;// 0 miss 1 hit 2 eviction
+    for(int i = 0 ; i < E ; i++){
+        if(tmp.tag == cache[row][i].tag && cache[row][i].valid_bit == 1){
+            hit_flag = 1;
+            cache[row][i].LRU_counter = 0;
+        }
+        else{
+            if(cache[row][i].valid_bit == 1){
+                cache[row][i].LRU_counter +=1;
+            }
+        }
+    }
+    // miss ,放入cache，判断需不需要抢占
+    if (hit_flag == 0){
+        //先判断有没有空行，顺带把LRU+1做了
+        int has_empty_line = 0;
+        int biggest_LRU = -1;
+        int biggest_index = -1;
+        int empty_index = -1;
+        for(int i = 0 ; i < E ; i++){
+            if(cache[row][i].valid_bit == 1){
+                if(cache[row][i].LRU_counter > biggest_LRU){
+                    biggest_LRU = cache[row][i].LRU_counter;
+                    biggest_index = i;
+                }//先判断，后加1，维护最大值
+               cache[row][i].LRU_counter += 1;
+            }
+            if(cache[row][i].valid_bit == 0){
+                has_empty_line = 1;
+                empty_index = i;
+            }
+        }
+    if(has_empty_line){
+        cache[row][empty_index].tag = tmp.tag;
+        cache[row][empty_index].block = tmp.block_offset;
+        cache[row][empty_index].valid_bit = 1;
+        cache[row][empty_index]. LRU_counter = 0;
+    }
+    else{//没有empty_line
+        cache[row][biggest_index].tag = tmp.tag;
+        cache[row][biggest_index].block = tmp.block_offset;
+        cache[row][biggest_index].LRU_counter = 0;
+        hit_flag = 2;
+    }
+    }
+        return hit_flag;
+    }
+
+
+
 int main(int argc , char *argv[])
 {  
     int s = -1; int E = -1 ; int b = -1;
@@ -60,7 +113,6 @@ int main(int argc , char *argv[])
     printf("Invali Value");
     return 0;
     }
-
     FILE *fp = fopen(file, "r" );
     if (fp == NULL) {
         perror("打开文件失败");
@@ -84,27 +136,55 @@ int main(int argc , char *argv[])
         }
     }
 
-    while( fscanf(fp , " %c %lx,%d" , &operation , &address , &size)== 3 ){
+    while(fscanf(fp , " %c %lx,%d" , &operation , &address , &size)== 3 ){
         if (operation == 'I'){
             continue;}
-        printf("%c ,%lx,%d\n", operation , address , size);
+        //printf("%c ,%lx,%d\n", operation , address , size);
         /*创建处理wordaddress*/
         ParsedAddr tmp; 
         tmp= handle_address(address , s , b);
         printf("tag = %lx ,set_index = %lx ,offset = %lx\n",tmp.tag , tmp.set_index ,tmp.block_offset);
+        if(operation == 'M'){//m要进行一次读一次写，总共两次
+        for(int i = 0 ; i<2 ; i++){
+        int hit_flag = -1;
+        hit_flag = SingleCacheAccess(cache ,tmp ,S , E);
+        switch(hit_flag){
+            case 0:
+                miss += 1;
+                break;
+            case 1:
+                hit += 1;
+                break;
+            case 2:
+                eviction += 1;
+                miss += 1;
+                break;
+            default:
+            }
+        }
+        }
 
-
-
+        else{
+        int hit_flag = -1;
+        hit_flag = SingleCacheAccess(cache ,tmp ,S , E);
+        switch(hit_flag){
+            case 0:
+                miss += 1;
+                break;
+            case 1:
+                hit += 1;
+                break;
+            case 2:
+                eviction += 1;
+                miss += 1;
+                break;
+            default:
+            }
+        }
     }
     fclose(fp);
-
-
-
-
     printSummary(hit, miss, eviction);
-    printf("s = %d , E = %d , b = %d\n" , s,E,b);
-
-
+    //printf("s = %d , E = %d , b = %d\n" , s,E,b);
     //main函数最后，free掉malloc的memory,先内后外
     for(int i = 0; i < S ; i++){
         free(cache[i]);
