@@ -144,27 +144,9 @@ int main(int argc , char *argv[])
         ParsedAddr tmp; 
         tmp= handle_address(address , s , b);
         printf("tag = %lx ,set_index = %lx ,offset = %lx\n",tmp.tag , tmp.set_index ,tmp.block_offset);
-        if(operation == 'M'){//m要进行一次读一次写，总共两次
-        for(int i = 0 ; i<2 ; i++){
-        int hit_flag = -1;
-        hit_flag = SingleCacheAccess(cache ,tmp ,S , E);
-        switch(hit_flag){
-            case 0:
-                miss += 1;
-                break;
-            case 1:
-                hit += 1;
-                break;
-            case 2:
-                eviction += 1;
-                miss += 1;
-                break;
-            default:
-            }
-        }
-        }
-
-        else{
+        int time = 1;
+        if(operation == 'M'){time = 2;}
+        for(int i = 0 ; i<time ; i++){
         int hit_flag = -1;
         hit_flag = SingleCacheAccess(cache ,tmp ,S , E);
         switch(hit_flag){
