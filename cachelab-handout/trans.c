@@ -40,6 +40,71 @@ void transpose32_32(int M , int N , int A[N][M] , int B[M][N]){
 }
 
 
+void transpose64_64(int M , int N , int A[N][M] , int B[M][N]){
+    int a0,a1,a2,a3,a4,a5,a6,a7;
+    int block_num = 0;
+    int start_i,start_j;
+    while(block_num<64){
+    start_i = (block_num/8)*8;
+    start_j = (block_num%8)*8;
+    
+    for(int i=0 ; i <4 ; i ++){
+        a0 = A[start_i+i][start_j+0];
+        a1 = A[start_i+i][start_j+1];
+        a2 = A[start_i+i][start_j+2];
+        a3 = A[start_i+i][start_j+3];
+        
+        a4 = A[start_i+i][start_j+4];
+        a5 = A[start_i+i][start_j+5];
+        a6 = A[start_i+i][start_j+6];
+        a7 = A[start_i+i][start_j+7];
+        B[start_j][start_i+i] = a0;
+        B[start_j+1][start_i+i] = a1;
+        B[start_j+2][start_i+i] = a2;
+        B[start_j+3][start_i+i] = a3;
+       
+        B[start_j][start_i+4+i] = a4;
+        B[start_j+1][start_i+4+i] = a5;
+        B[start_j+2][start_i+4+i] = a6;
+        B[start_j+3][start_i+4+i] = a7;
+
+    }
+    for(int k = 0 ; k < 4 ; k++){
+        a0 = A[start_i+4][start_j+k];
+        a1 = A[start_i+5][start_j+k];
+        a2 = A[start_i+6][start_j+k];
+        a3 = A[start_i+7][start_j+k];
+
+        a4 = B[start_j+k][start_i+4];
+        a5 = B[start_j+k][start_i+5];
+        a6 = B[start_j+k][start_i+6];
+        a7 = B[start_j+k][start_i+7];
+        B[start_j+k][start_i+4] = a0;
+        B[start_j+k][start_i+5] = a1;
+        B[start_j+k][start_i+6] = a2;
+        B[start_j+k][start_i+7] = a3;
+
+        B[start_j+k+4][start_i] = a4;
+        B[start_j+k+4][start_i+1] = a5;
+        B[start_j+k+4][start_i+2] = a6;
+        B[start_j+k+4][start_i+3] = a7;
+        
+    }
+    for(int j=0 ; j<4 ; j++){
+        a0 = A[start_i+4][start_j+4+j];
+        a1 = A[start_i+5][start_j+4+j];
+        a2 = A[start_i+6][start_j+4+j];
+        a3 = A[start_i+7][start_j+4+j];
+        B[start_j+4+j][start_i+4] = a0;
+        B[start_j+4+j][start_i+5] = a1;
+        B[start_j+4+j][start_i+6] = a2;
+        B[start_j+4+j][start_i+7] = a3;
+    }
+    block_num++;
+    }
+
+}
+
 
 int is_transpose(int M, int N, int A[N][M], int B[M][N]);
 
@@ -55,6 +120,9 @@ void transpose_submit(int M, int N, int A[N][M], int B[M][N])
 {
     if(M == 32 && N == 32){
         transpose32_32(M,N,A,B);
+    }
+    if(M==64 && N == 64){
+        transpose64_64(M,N,A,B);
     }
 
 
